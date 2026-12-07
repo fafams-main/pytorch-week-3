@@ -52,18 +52,28 @@ def train_threshold_classifier(random_state):
 def main():
     
     model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch = train_threshold_classifier(random_state=42)
-    plot_losses(train_losses, val_losses, best_epoch, save_path="loss_curve.png")
+    plot_losses(train_losses, val_losses, best_epoch, save_path="resnet_frozen.png")
 
     torch.save({
         "model_state": model.state_dict(),
-        }, "best_model_42_ResNet.pth")
+        }, "best_model_42_ResNet_frozen.pth")
 
     print(f" Accuracy: {results['accuracy']:.4f}, Recall: {results['recall']:.4f}, Precision: {results['precision']:.4f}, F1: {results['f1']:.4f}")
 
-    print("confusion matrix for model ")
+    print("confusion matrix for resnet frozen model")
     predictions = np.argmax(model_probabilities , axis=1).astype(int)
     matrix = confusion_matrix(y_val, predictions)
     print(matrix)
+
+    display = ConfusionMatrixDisplay(
+    confusion_matrix=np.matrix,
+        display_labels=range(37)
+    )
+
+    display.plot(cmap="Blues", xticks_rotation="vertical", values_format="d")
+    plt.title("ResNet Frozen Confusion Matrix")
+    plt.tight_layout()
+    plt.show()
 
 
 
@@ -101,15 +111,7 @@ def plot_metric(values, best_epoch, name):
     plt.tight_layout()
     plt.show()
 
-display = ConfusionMatrixDisplay(
-    confusion_matrix=np.matrix,
-    display_labels=range(37)
-)
 
-display.plot(cmap="Blues", xticks_rotation="vertical", values_format="d")
-plt.title("PetCNN Confusion Matrix")
-plt.tight_layout()
-plt.show()
 
 if __name__ == "__main__":
     main()
