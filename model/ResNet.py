@@ -25,7 +25,7 @@ class ResNet(nn.Module):
 
         self.loss_function = nn.CrossEntropyLoss()
         self.optimizer = torch.optim.SGD(
-            self.resnet.fc.parameters()
+            self.resnet.fc.parameters(),lr=0.03, momentum=0.9, weight_decay=1e-4
         )
         self.epochs_no_improve = 0
         self.best_val_loss = float('inf')
@@ -38,9 +38,9 @@ class ResNet(nn.Module):
         return self.resnet(x)
 
     def fit(self, train_loader, val_loader, epochs=40, resume_train=False, random_state=None):
-        patience = 5
-        checkpoint = f'best_model_{random_state}.pth'
-        latest_checkpoint = f'latest_model_{random_state}.pth'
+        patience = 10
+        checkpoint = f'best_model_ResNet_frozen_{random_state}.pth'
+        latest_checkpoint = f'latest_model_ResNet_frozen_{random_state}.pth'
 
         if os.path.exists(latest_checkpoint) and resume_train:
             self.load_checkpoint(latest_checkpoint)
