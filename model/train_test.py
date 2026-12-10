@@ -8,12 +8,6 @@ import numpy as np
 
 
 
-
-def predict(train_threshold_classifier, x_test, threshold):
-    probabilities = train_threshold_classifier.predict_proba(x_test)[:, 1]
-    predictions = (probabilities >= threshold).astype(int)
-    return predictions
-
 def evaluate_train_model():
     model = PetCNN()
     checkpoint = torch.load('best_model_42.pth', map_location=torch.device('cpu'), weights_only=True)
