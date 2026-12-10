@@ -2,15 +2,11 @@
 import torch
 import os
 from sklearn.model_selection import train_test_split
-from torch import nn, std
-from torch.utils.data import Dataset, DataLoader, Subset
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
+from torch.utils.data import  Subset
 import json
 import argparse
 from torchvision import transforms,datasets
 from torchvision.models import ResNet18_Weights
-from torchvision.models import resnet18
 
 
 
@@ -39,9 +35,6 @@ def load_data():
 
     return train_data, val_data
 
-train_data, val_data = load_data()
-
-print(len(train_data))
 
 
 def split_data(train_data, val_data):

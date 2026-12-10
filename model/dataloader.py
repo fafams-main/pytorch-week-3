@@ -1,7 +1,6 @@
 from sklearn import datasets
 import torch
-import os
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 from .data import load_data , split_data,val_transform
 from torchvision import datasets
 torch.manual_seed(67)
@@ -15,8 +14,6 @@ def load_data_dataloader():
     val_loader = DataLoader(val_subset, batch_size=32, shuffle=False, num_workers=5,persistent_workers=True)
 
     return train_loader, val_loader
-
-train_loader, val_loader = load_data_dataloader()
 
 
 def create_dataloaders(train_data, val_data, batch_size=32):
