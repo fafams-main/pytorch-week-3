@@ -7,6 +7,7 @@ from .dataloader import load_data_dataloader_test_set
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score,recall_score, precision_score, f1_score, confusion_matrix,average_precision_score
 from .dataloader import load_data_dataloader
 from .train import PetCNN
+from sklearn.dummy import DummyClassifier
 
 
 def predict_train_proba(model, val_loader):
@@ -28,7 +29,7 @@ def train_threshold_classifier(random_state):
     model = PetCNN()
     train_loader,val_loader = load_data_dataloader()
     y_val = torch.cat([y for x, y in val_loader], dim=0)
-    train_losses, val_losses, best_val_loss, best_epoch, epochs,epoch,average_train_loss, average_val_loss = model.fit(train_loader, val_loader, epochs=30,resume_train=False,random_state=random_state)
+    train_losses, val_losses, best_val_loss, best_epoch, epochs,epoch,average_train_loss, average_val_loss = model.fit(train_loader, val_loader, epochs=1,resume_train=False,random_state=random_state)
 
     model_probabilities =(predict_train_proba(model, val_loader))
 
@@ -46,18 +47,39 @@ def train_threshold_classifier(random_state):
     }
     return model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch
 
+def trivial_baseline_classifier():
+    train_loader,val_loader = load_data_dataloader()
+    x_train = torch.cat([x for x, y in train_loader], dim=0).flatten(start_dim=1)
+    y_train = torch.cat([y for x, y in train_loader], dim=0)
+    x_val = torch.cat([x for x, y in val_loader], dim=0).flatten(start_dim=1)
+    y_val = torch.cat([y for x, y in val_loader], dim=0)
+    x_train = x_train.numpy()
+    y_train = y_train.numpy()
+    x_val = x_val.numpy()
+    y_val = y_val.numpy()
+    dummy_clf = DummyClassifier(strategy='most_frequent')
+    dummy_clf.fit(x_train, y_train)
+    dummy_predictions = dummy_clf.predict(x_val)
+    trivial_accuracy = accuracy_score(y_val, dummy_predictions)
+    trivial_recall = recall_score(y_val, dummy_predictions, average='macro',zero_division=0)
+    trivial_precision = precision_score(y_val, dummy_predictions, average='macro',zero_division=0)
+    trivial_f1 = f1_score(y_val, dummy_predictions, average='macro',zero_division=0)
+    print ("Accuracy for trivial baseline classifier")
+    print(f" Accuracy: {trivial_accuracy:.4f}, Recall: {trivial_recall:.4f}, Precision: {trivial_precision:.4f}, F1: {trivial_f1:.4f}")
+
+    return dummy_clf, trivial_accuracy, trivial_recall, trivial_precision, trivial_f1
+
+
+
 
 
 
 
 def main():
     
-    model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch = train_threshold_classifier(random_state=42)
-    plot_losses(train_losses, val_losses, best_epoch, save_path="loss_curve.png")
+    model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch = train_threshold_classifier(random_state=67)
+    plot_losses(train_losses, val_losses, best_epoch, save_path="loss_curve_test.png")
 
-    torch.save({
-        "model_state": model.state_dict(),
-        }, "best_model_42.pth")
 
     print(f" Accuracy: {results['accuracy']:.4f}, Recall: {results['recall']:.4f}, Precision: {results['precision']:.4f}, F1: {results['f1']:.4f}")
 
@@ -66,15 +88,31 @@ def main():
     matrix = confusion_matrix(y_val, predictions)
     print(matrix)
 
-    display = ConfusionMatrixDisplay(
-        confusion_matrix=matrix,
-        display_labels=range(37)
-)
 
-    display.plot(cmap="Blues", xticks_rotation="vertical", values_format="d")
-    plt.title("PetCNN Confusion Matrix")
+
+    fig, ax = plt.subplots(figsize=(18, 16))
+
+    ax.imshow(np.ones_like(matrix), cmap="gray", vmin=0, vmax=1)
+
+    for i in range(matrix.shape[0]):
+        for j in range(matrix.shape[1]):
+            ax.text(j, i, str(matrix[i, j]),
+                    ha="center", va="center", fontsize=6)
+
+    ax.set_xticks(range(37))
+    ax.set_yticks(range(37))
+    ax.set_xticklabels(range(37), rotation=90)
+    ax.set_yticklabels(range(37))
+
+    ax.set_xlabel("Predicted Class")
+    ax.set_ylabel("True Class")
+    ax.set_title("CNN classifier from scratch Confusion Matrix")
+
     plt.tight_layout()
-    plt.show()
+    plt.savefig("CNN_confusion_matrix_67_test.png",
+                dpi=300, bbox_inches="tight")
+    plt.close()
+
 
 
 def plot_losses(train_losses, val_losses, best_epoch, save_path=None):
@@ -112,3 +150,4 @@ def plot_metric(values, best_epoch, name):
 
 if __name__ == "__main__":
     main()
+    dummy_clf, accuracy, recall, precision, f1 = trivial_baseline_classifier()
