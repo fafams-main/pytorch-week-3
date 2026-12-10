@@ -13,7 +13,8 @@ from torchvision.models import ResNet18_Weights
 from torchvision.models import resnet18
 
 
-torch.manual_seed(42)
+
+torch.manual_seed(67)
 
 
 
@@ -24,7 +25,8 @@ preprocess = weights.transforms()
 def train_transform():
     preprocessed_mean = preprocess.mean
     preprocessed_std = preprocess.std
-    return transforms.Compose([transforms.Resize(256), transforms.CenterCrop(224),transforms.RandomHorizontalFlip(),transforms.RandomRotation(10),transforms.ToTensor(),transforms.Normalize(preprocessed_mean, preprocessed_std)])
+    return transforms.Compose([transforms.Resize(256), transforms.CenterCrop(224),transforms.RandomHorizontalFlip(),transforms.ColorJitter(brightness=0.3,contrast=0.3,saturation=0.3,hue=0.5
+),transforms.RandomRotation(10),transforms.ToTensor(),transforms.Normalize(preprocessed_mean, preprocessed_std),transforms.RandomErasing(p=0.3)])
 
 def val_transform():
     return preprocess
@@ -44,7 +46,7 @@ print(len(train_data))
 
 def split_data(train_data, val_data):
     test_size = 0.20
-    random_state = 42
+    random_state = 67
 
     indices = list(range(len(train_data)))
     labels = train_data._labels
