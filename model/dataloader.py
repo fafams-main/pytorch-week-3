@@ -10,8 +10,8 @@ torch.manual_seed(67)
 def load_data_dataloader():
     train_data, val_data = load_data()
     train_subset, val_subset, train_idx, val_idx = split_data(train_data, val_data)
-    train_loader = DataLoader(train_subset, batch_size=32, shuffle=True, num_workers=5,persistent_workers=True)
-    val_loader = DataLoader(val_subset, batch_size=32, shuffle=False, num_workers=5,persistent_workers=True)
+    train_loader = DataLoader(train_subset, batch_size=32, shuffle=True, num_workers=4,persistent_workers=True)
+    val_loader = DataLoader(val_subset, batch_size=32, shuffle=False, num_workers=4,persistent_workers=True)
 
     return train_loader, val_loader
 

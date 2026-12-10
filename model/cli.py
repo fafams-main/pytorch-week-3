@@ -4,8 +4,8 @@
 Run from the project root (Pytorch-week-3), e.g.:
 
     py -m model.cli --smoke
-    py -m model.cli --train --seed 42
-    py -m model.cli --evaluate --checkpoint best_model_42.pth --metrics-out metrics.json
+    py -m model.cli --train --seed 67
+    py -m model.cli --evaluate --checkpoint best_model_67_Resnet_fine_tune.pth --metrics-out metrics.json
 """
 import argparse
 import json
@@ -31,10 +31,10 @@ def parse_args(argv=None):
     mode.add_argument("--train", action="store_true", help="Run full training")
     mode.add_argument("--evaluate", action="store_true", help="Evaluate a saved checkpoint on the test set")
 
-    parser.add_argument("--checkpoint", type=str, default="best_model_42.pth", help="Path to the model checkpoint")
+    parser.add_argument("--checkpoint", type=str, default="best_model_67_ResNet_fine_tune.pth", help="Path to the model checkpoint")
     parser.add_argument("--metrics-out", type=str, default=None, help="Path to save evaluation metrics as JSON")
     parser.add_argument("--seed", type=int, default=67, help="Random seed")
-    parser.add_argument("--epochs", type=int, default=20, help="Maximum training epochs")
+    parser.add_argument("--epochs", type=int, default=5, help="Maximum training epochs")
     parser.add_argument("--resume", action="store_true", help="Resume from latest_model_{seed}.pth")
 
     return parser.parse_args(argv)
