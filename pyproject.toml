@@ -44,7 +44,7 @@ evaluate = [
     "--metrics-out", "{metrics_out}"
 ]
 
-checkpoint_url = "https://github.com/fafams-main/pytorch-week-3/releases/tag/0.0.1/best_model_67_ResNet_fine_tune.pth"
+checkpoint_url = "https://github.com/fafams-main/pytorch-week-3/releases/download/0.0.1/best_model_67_ResNet_fine_tune.pth"
 
 metric_name = "precision"
 metric_value = 0.8891
