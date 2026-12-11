@@ -83,7 +83,7 @@ jobs:
 
           # 2. Train/validation overlap
           train_indices = set(split_a["train"])
-          val_indices = set(split_a["val"])
+          val_indices = set(split_a["validation"])
 
           assert train_indices.isdisjoint(val_indices), \
               "Train/validation overlap detected"

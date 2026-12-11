@@ -7,10 +7,10 @@ build-backend = "setuptools.build_meta"
 name = "oxford-iiit-pet-classification"
 version = "0.1.0"
 description = "Oxford-IIIT Pet Classification using PyTorch"
-requires-python = "=3.12"
+requires-python = "==3.12"
 dependencies = [
     "torch==2.14.1",
-    "torchvision", 
+    "torchvision==0.29.2", 
     "numpy==2.5.4",
     "scikit-learn==1.9.1",
     "pandas==3.1.1",
