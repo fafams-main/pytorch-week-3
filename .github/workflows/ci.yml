@@ -1,4 +1,3 @@
-
 name: CI
 
 on:
@@ -26,8 +25,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 
+      - name: Cache Oxford-IIIT Pet dataset
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: oxford-iiit-pet-v1
+
+      - name: Download Oxford-IIIT Pet dataset
+        run: |
+          python -c "from torchvision import datasets; datasets.OxfordIIITPet(root='data', split='trainval', download=True)"
+
       - name: Run tests
-        run: python -m pytest -v
+        run: python -m pytest -v tests
 
       - name: Reproduce experiment
         run: |

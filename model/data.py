@@ -2,18 +2,15 @@
 import torch
 import os
 from sklearn.model_selection import train_test_split
-from torch import nn, std
-from torch.utils.data import Dataset, DataLoader, Subset
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
+from torch.utils.data import  Subset
 import json
 import argparse
 from torchvision import transforms,datasets
 from torchvision.models import ResNet18_Weights
-from torchvision.models import resnet18
 
 
-torch.manual_seed(42)
+
+torch.manual_seed(67)
 
 
 
@@ -24,7 +21,8 @@ preprocess = weights.transforms()
 def train_transform():
     preprocessed_mean = preprocess.mean
     preprocessed_std = preprocess.std
-    return transforms.Compose([transforms.Resize(256), transforms.CenterCrop(224),transforms.RandomHorizontalFlip(),transforms.RandomRotation(10),transforms.ToTensor(),transforms.Normalize(preprocessed_mean, preprocessed_std)])
+    return transforms.Compose([transforms.Resize(256), transforms.CenterCrop(224),transforms.RandomHorizontalFlip(),transforms.ColorJitter(brightness=0.3,contrast=0.3,saturation=0.3,hue=0.5
+),transforms.RandomRotation(10),transforms.ToTensor(),transforms.Normalize(preprocessed_mean, preprocessed_std),transforms.RandomErasing(p=0.3)])
 
 def val_transform():
     return preprocess
@@ -37,14 +35,11 @@ def load_data():
 
     return train_data, val_data
 
-train_data, val_data = load_data()
-
-print(len(train_data))
 
 
 def split_data(train_data, val_data):
     test_size = 0.20
-    random_state = 42
+    random_state = 67
 
     indices = list(range(len(train_data)))
     labels = train_data._labels
@@ -69,7 +64,7 @@ def split_data(train_data, val_data):
 def save_split_indices(train_idx, val_idx, test_idx, output_path):
     split_indices = {
         "train": train_idx,
-        "validation": val_idx,
+        "val": val_idx,
         "test": test_idx
     }
 

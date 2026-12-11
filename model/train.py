@@ -15,36 +15,41 @@ torch.manual_seed(69)
 class PetCNN(nn.Module):
     def __init__(self,):
         super(PetCNN,self).__init__()
-        self.conv1 = nn.Conv2d(3,32,3,bias=False,stride=1,padding=1)
+        self.conv1 = nn.Conv2d(3,32,5,bias=False,stride=1,padding=1)
         self.BatchNorm1 = nn.BatchNorm2d(32)
         self.relu1 = nn.ReLU()
         self.pool1 = nn.MaxPool2d(2,2)
-        self.conv2 = nn.Conv2d(32,32,3,bias=False,padding=1)
+        self.conv2 = nn.Conv2d(32,32,5,bias=False,padding=1)
         self.BatchNorm2 = nn.BatchNorm2d(32)
         self.relu2 = nn.ReLU()
 
-        self.conv3 = nn.Conv2d(32,64,3,bias=False,padding=1)
+        self.conv3 = nn.Conv2d(32,64,5,bias=False,padding=1)
         self.BatchNorm3 = nn.BatchNorm2d(64)
         self.relu3 = nn.ReLU()
         self.pool2 = nn.MaxPool2d(2,2)
 
-        self.conv4 = nn.Conv2d(64,128,3,bias=False,padding=1)
+        self.conv4 = nn.Conv2d(64,128,5,bias=False,padding=1)
         self.BatchNorm4 = nn.BatchNorm2d(128)
         self.relu4 = nn.ReLU()
         self.pool3 = nn.MaxPool2d(2,2)
 
-        self.conv5 = nn.Conv2d(128,128,3,bias=False,padding=1)
-        self.BatchNorm5 = nn.BatchNorm2d(128)
+        self.conv5 = nn.Conv2d(128,256,5,bias=False,padding=1)
+        self.BatchNorm5 = nn.BatchNorm2d(256)
         self.relu5 = nn.ReLU()
-        self.pool4 = nn.AdaptiveAvgPool2d((1,1))
-        self.flat = nn.Flatten()
-        self.w1 = nn.Linear(128,128)
+        self.pool4 = nn.MaxPool2d(2,2)
 
+        self.conv6 = nn.Conv2d(256,256,5,bias=False,padding=1)
+        self.BatchNorm6 = nn.BatchNorm2d(256)
         self.relu6 = nn.ReLU()
-        self.dropout = nn.Dropout(p=0.3)
+        self.pool5 = nn.AdaptiveAvgPool2d((1,1))
+
+        self.flat = nn.Flatten()
+        self.w1 = nn.Linear(256,128)
+        self.relu8 = nn.ReLU()
+        self.dropout = nn.Dropout(p=0.1)
         self.w2 = nn.Linear(128,37)
         self.loss_function = nn.CrossEntropyLoss()
-        self.optimizer = torch.optim.SGD(self.parameters(), lr=0.01,momentum=0.9,weight_decay=1e-4)
+        self.optimizer = torch.optim.SGD(self.parameters(), lr=1e-3,momentum=0.9,weight_decay=1e-4)
         self.epochs_no_improve = 0
         self.best_val_loss = float('inf')
         self.best_epoch = 0
@@ -77,15 +82,20 @@ class PetCNN(nn.Module):
         x = self.relu5(x)
         x = self.pool4(x)
 
+        x = self.conv6(x)
+        x = self.BatchNorm6(x)
+        x = self.relu6(x)
+        x = self.pool5(x)
+
         x = self.flat(x)
         x = self.w1(x)
-        x = self.relu6(x)
+        x = self.relu8(x)
         x = self.dropout(x)
         x = self.w2(x)
         return (x)
 
-    def fit(self, train_loader, val_loader, epochs=30,resume_train=False,random_state=None):
-        patience = 40
+    def fit(self, train_loader, val_loader, epochs=50,resume_train=False,random_state=None):
+        patience = 10
         checkpoint = f'best_model_{random_state}.pth'
         latest_checkpoint = f'latest_model_{random_state}.pth'
 
