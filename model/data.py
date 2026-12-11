@@ -10,6 +10,7 @@ from torchvision.models import ResNet18_Weights
 
 
 
+
 torch.manual_seed(67)
 
 
@@ -64,7 +65,7 @@ def split_data(train_data, val_data):
 def save_split_indices(train_idx, val_idx, test_idx, output_path):
     split_indices = {
         "train": train_idx,
-        "val": val_idx,
+        "validation": val_idx,
         "test": test_idx
     }
 
