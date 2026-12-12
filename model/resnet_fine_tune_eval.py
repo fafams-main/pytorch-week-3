@@ -3,7 +3,7 @@ import torch.nn as nn
 import numpy as np
 import torch.nn.functional as F 
 import matplotlib.pyplot as plt
-from sklearn.metrics import accuracy_score,recall_score,ConfusionMatrixDisplay ,precision_score, f1_score, confusion_matrix,average_precision_score
+from sklearn.metrics import accuracy_score,recall_score ,precision_score, f1_score, confusion_matrix
 from .dataloader import load_data_dataloader
 from .resnet_fine_tune_train import ResNet
 
