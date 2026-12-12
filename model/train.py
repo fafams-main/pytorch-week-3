@@ -5,16 +5,24 @@ import torch.nn as nn
 import numpy as np
 import torch.nn.functional as F 
 import matplotlib.pyplot as plt
+from .data import mean,std
 from .dataloader import load_data_dataloader,create_dataloaders
 from sklearn.metrics import accuracy_score,recall_score, precision_score, f1_score, confusion_matrix,average_precision_score
 import os
 import argparse
 import time
-torch.manual_seed(69)
+from pathlib import Path
+
+torch.manual_seed(67)
 
 class PetCNN(nn.Module):
-    def __init__(self,):
+    def __init__(self, num_classes=37,class_names=None):
         super(PetCNN,self).__init__()
+        self.num_classes=num_classes
+        self.mean = mean
+        self.std = std
+        self.input_size = (3, 224, 224)
+        self.class_names = class_names if class_names is not None else []  
         self.conv1 = nn.Conv2d(3,32,5,bias=False,stride=1,padding=1)
         self.BatchNorm1 = nn.BatchNorm2d(32)
         self.relu1 = nn.ReLU()
@@ -94,10 +102,17 @@ class PetCNN(nn.Module):
         x = self.w2(x)
         return (x)
 
-    def fit(self, train_loader, val_loader, epochs=50,resume_train=False,random_state=None):
+    def fit(self, train_loader, val_loader, epochs=60,resume_train=False,random_state=67,output_dir="checkpoints"):
+
+        epoch = self.last_epoch + 1
+        average_train_loss = self.train_losses[-1] if self.train_losses else None
+        average_val_loss = self.val_losses[-1] if self.val_losses else None
+
         patience = 10
-        checkpoint = f'best_model_{random_state}.pth'
-        latest_checkpoint = f'latest_model_{random_state}.pth'
+
+        checkpoint = os.path.join(output_dir, f'best_model_{random_state}.pth')
+        latest_checkpoint = os.path.join(output_dir, f'latest_model_{random_state}.pth')
+        os.makedirs(output_dir, exist_ok=True)
 
         if os.path.exists(latest_checkpoint) and resume_train:
             self.load_checkpoint(latest_checkpoint)
@@ -105,6 +120,7 @@ class PetCNN(nn.Module):
 
         total_start = time.perf_counter()
         start_epoch = self.last_epoch + 1
+
         for epoch in range(start_epoch, epochs):
             self.train()
             train_loss = 0.0
@@ -117,15 +133,19 @@ class PetCNN(nn.Module):
                 batch_loss.backward()
                 self.optimizer.step()
 
+            average_train_loss = train_loss / len(train_loader)
+            self.train_losses.append(average_train_loss)
+
             self.eval()
             val_loss = 0.0
+
             with torch.no_grad():
                 for x_batch, y_batch in val_loader:
                     predictions = self(x_batch)
-                    
                     val_loss += self.loss_function(predictions, y_batch).item()
 
                 average_val_loss = val_loss / len(val_loader)
+                self.val_losses.append(average_val_loss)
 
                 if average_val_loss < self.best_val_loss:
 
@@ -141,7 +161,11 @@ class PetCNN(nn.Module):
                     "best_val_loss" : self.best_val_loss,
                     "epochs_no_improve" : self.epochs_no_improve,
                     "train_losses" : self.train_losses,
-                    "val_losses" : self.val_losses
+                    "val_losses" : self.val_losses,
+                    "input_size" : self.input_size,
+                    "class_names" : self.class_names,
+                    "mean" : self.mean,
+                    "std" : self.std,
                     }
 
                     torch.save(checkpoint_data, checkpoint)
@@ -157,16 +181,19 @@ class PetCNN(nn.Module):
                     "epoch" : epoch,
                     "best_epoch" : self.best_epoch,
                     "best_val_loss" : self.best_val_loss,
-                    "epochs_no_improve" : self.epochs_no_improve
+                    "input_size" : self.input_size,
+                    "class_names" : self.class_names,
+                    "mean" : self.mean,
+                    "std" : self.std,
+                    "epochs_no_improve" : self.epochs_no_improve,
+                    "train_losses" : self.train_losses,
+                    "val_losses" : self.val_losses,
                     }
 
 
                 torch.save(latest_checkpoint_data, latest_checkpoint)
-                self.val_losses.append(average_val_loss)
-                average_train_loss = train_loss / len(train_loader)
-                self.train_losses.append(average_train_loss)
                 total_time = time.perf_counter() - total_start
-
+                
             if self.epochs_no_improve >= patience:
                 print(f"Early stopping at epoch {epoch+1}")
                 break
@@ -176,7 +203,7 @@ class PetCNN(nn.Module):
             f"Val Loss: {average_val_loss:.4f}, Time: {total_time:.1f}s")
 
         print(f"Best Val Loss: {self.best_val_loss:.4f} at Epoch {self.best_epoch+1}")
-        
+
         print(f"Total training time: {(time.perf_counter() - total_start)/60:.1f} min")
         return self.train_losses, self.val_losses, self.best_val_loss, self.best_epoch, epochs,epoch,average_train_loss, average_val_loss,
                 
@@ -188,6 +215,10 @@ class PetCNN(nn.Module):
         self.last_epoch = checkpoint["epoch"]
         self.train_losses = checkpoint.get("train_losses", [])
         self.val_losses = checkpoint.get("val_losses", [])
+        self.input_size = checkpoint.get("input_size", (3, 224, 224))
+        self.class_names = checkpoint.get("class_names", [])
+        self.mean = checkpoint.get("mean", [])
+        self.std = checkpoint.get("std", [])
 
         print("Saved epoch:", checkpoint["epoch"] + 1)
         print("Saved best validation loss:", checkpoint["best_val_loss"])
@@ -195,4 +226,5 @@ class PetCNN(nn.Module):
 
         self.load_state_dict(checkpoint["model_state"])
         self.optimizer.load_state_dict(checkpoint["optimizer_state"])
+
 

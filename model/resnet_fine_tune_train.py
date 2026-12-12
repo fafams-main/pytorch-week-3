@@ -3,10 +3,7 @@ import torch.nn as nn
 import numpy as np
 import torch.nn.functional as F 
 import matplotlib.pyplot as plt
-from .dataloader import load_data_dataloader, create_dataloaders
-from sklearn.metrics import accuracy_score, recall_score, precision_score, f1_score, confusion_matrix, average_precision_score
 import os
-import argparse
 import time
 from torchvision.models import ResNet18_Weights, resnet18
 
