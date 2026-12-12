@@ -61,7 +61,7 @@ def breed_classification_report(classification_rep):
 
 def breed_classification_sort_by_recall(classification_rep):
     breed_class = breed_classification_report(classification_rep)
-    sorted_breeds = sorted(breed_class, key=lambda x: x['recall'], reverse=True)
+    sorted_breeds = sorted(breed_class, key=lambda x: x['recall'], reverse=False)[:5]
     return sorted_breeds
 
 def main():
