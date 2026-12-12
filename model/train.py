@@ -192,6 +192,7 @@ class PetCNN(nn.Module):
 
 
                 torch.save(latest_checkpoint_data, latest_checkpoint)
+                
                 total_time = time.perf_counter() - total_start
                 
             if self.epochs_no_improve >= patience:
@@ -203,7 +204,6 @@ class PetCNN(nn.Module):
             f"Val Loss: {average_val_loss:.4f}, Time: {total_time:.1f}s")
 
         print(f"Best Val Loss: {self.best_val_loss:.4f} at Epoch {self.best_epoch+1}")
-
         print(f"Total training time: {(time.perf_counter() - total_start)/60:.1f} min")
         return self.train_losses, self.val_losses, self.best_val_loss, self.best_epoch, epochs,epoch,average_train_loss, average_val_loss,
                 
