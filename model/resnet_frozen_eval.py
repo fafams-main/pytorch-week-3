@@ -3,9 +3,9 @@ import torch.nn as nn
 import numpy as np
 import torch.nn.functional as F 
 import matplotlib.pyplot as plt
-from sklearn.metrics import accuracy_score,recall_score,precision_score, f1_score, confusion_matrix
+from sklearn.metrics import accuracy_score,recall_score ,precision_score, f1_score, confusion_matrix
 from .dataloader import load_data_dataloader
-from .resnet_frozen_train import ResNet
+from .resnet_fine_tune_train import ResNet
 
 
 def predict_train_proba(model, val_loader):
@@ -24,21 +24,10 @@ def predict_train_proba(model, val_loader):
 
 def train_threshold_classifier(random_state):
     torch.manual_seed(random_state)
-
-    model = ResNet(weights=None)
-    train_loader,val_loader,class_names = load_data_dataloader()
-
+    model = ResNet()
+    train_loader,val_loader = load_data_dataloader()
     y_val = torch.cat([y for x, y in val_loader], dim=0)
-
-    checkpoint = torch.load(f'best_model_{random_state}_resnet_frozen.pth', map_location=torch.device('cpu'), weights_only=True)
-    model.load_state_dict(checkpoint['model_state'])
-
-    model.class_names = checkpoint.get('class_names', [])
-    model.num_classes = checkpoint.get('num_classes', 37)
-    model.input_size = checkpoint.get('input_size', (3, 224, 224))
-    model.mean = checkpoint.get('mean', [0.485, 0.456, 0.406])
-    model.std = checkpoint.get('std', [0.229, 0.224, 0.225])
-
+    train_losses, val_losses, best_val_loss, best_epoch, epochs,epoch,average_train_loss, average_val_loss = model.fit(train_loader, val_loader, epochs=60,resume_train=False,random_state=random_state)
 
     model_probabilities =(predict_train_proba(model, val_loader))
 
@@ -53,12 +42,8 @@ def train_threshold_classifier(random_state):
         'recall': train_recall,
         'precision': train_precision,
         'f1': train_f1,
-        'class_names': class_names,
-        'input_size': model.input_size,
-        'mean': model.mean,
-        'std': model.std
     }
-    return model, model_probabilities, y_val, results,
+    return model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch
 
 
 
@@ -66,20 +51,22 @@ def train_threshold_classifier(random_state):
 
 def main():
     
-    model, model_probabilities, y_val, results= train_threshold_classifier(random_state=67)
-
+    model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch = train_threshold_classifier(random_state=67)
+    plot_losses(train_losses, val_losses, best_epoch, save_path="resnet_fine_tune_67.png")
 
     torch.save({
         "model_state": model.state_dict(),
-        }, f"best_model_67_ResNet_frozen_eval.pth")
+        }, "best_model_67_ResNet_fine_tune.pth")
 
     print(f" Accuracy: {results['accuracy']:.4f}, Recall: {results['recall']:.4f}, Precision: {results['precision']:.4f}, F1: {results['f1']:.4f}")
 
-    print("confusion matrix for resnet frozen model")
+    print("confusion matrix for ResNet fine tune model")
     predictions = np.argmax(model_probabilities , axis=1).astype(int)
     matrix = confusion_matrix(y_val, predictions)
+    print("Matrix type:", type(matrix))
+    print("Matrix shape:", matrix.shape)
     print(matrix)
-
+    
     fig, ax = plt.subplots(figsize=(18, 16))
 
     ax.imshow(np.ones_like(matrix), cmap="gray", vmin=0, vmax=1)
@@ -96,13 +83,12 @@ def main():
 
     ax.set_xlabel("Predicted Class")
     ax.set_ylabel("True Class")
-    ax.set_title("ResNet Frozen Confusion Matrix")
+    ax.set_title("ResNet Fine-Tuned Confusion Matrix")
 
     plt.tight_layout()
-    plt.savefig("resnet_frozen_confusion_matrix_67.png",
+    plt.savefig("resnet_fine_tune_confusion_matrix_67.png",
                 dpi=300, bbox_inches="tight")
     plt.close()
-
 
 
 
@@ -139,7 +125,6 @@ def plot_metric(values, best_epoch, name):
     plt.grid(alpha=0.3)
     plt.tight_layout()
     plt.close()
-
 
 
 if __name__ == "__main__":
