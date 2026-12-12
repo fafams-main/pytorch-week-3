@@ -24,7 +24,7 @@ def predict_train_proba(model, val_loader):
 
 def train_threshold_classifier(random_state):
     torch.manual_seed(random_state)
-    model = ResNet()
+    model = ResNet(weights=None)
     train_loader,val_loader = load_data_dataloader()
     y_val = torch.cat([y for x, y in val_loader], dim=0)
     train_losses, val_losses, best_val_loss, best_epoch, epochs,epoch,average_train_loss, average_val_loss = model.fit(train_loader, val_loader, epochs=60,resume_train=False,random_state=random_state)
