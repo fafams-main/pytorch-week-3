@@ -317,6 +317,13 @@ def run_evaluation(args):
 
     metrics = calculate_metrics(all_labels, all_predictions)
 
+    if args.metrics_out:
+        with open(args.metrics_out, "w") as f:
+            json.dump(metrics, f, indent=2)
+
+        print(f"Metrics saved to {args.metrics_out}")
+
+
     if args.matrix:
         matrix = confusion_matrix(
             all_labels,
@@ -334,6 +341,7 @@ def run_test(args):
     torch.manual_seed(args.seed)
 
     from .dataloader import load_data_dataloader_test_set
+    from .resnet_fine_tune_test import breed_classification_sort_by_recall
 
     test_loader = load_data_dataloader_test_set()
 
@@ -342,6 +350,7 @@ def run_test(args):
     all_labels, all_predictions = get_predictions(model, test_loader)
 
     metrics = calculate_metrics(all_labels, all_predictions)
+
 
     classification_rep = classification_report(
         all_labels,
@@ -353,8 +362,15 @@ def run_test(args):
     )
 
     metrics["classification_report"] = classification_rep
+    worst_breeds = breed_classification_sort_by_recall(classification_rep)
+
+    print("\n5 breeds with the lowest recall:")
+    for breed in worst_breeds:
+        print(f"  {breed['breed']}: Recall = {breed['recall']:.4f}, Precision = {breed['precision']:.4f}, F1 = {breed['f1-score']:.4f}")
+
 
     print("\nPer-breed test results:")
+
 
     for breed in class_names:
         breed_metrics = classification_rep[breed]
