@@ -71,6 +71,7 @@ def main():
     print(f"Train Test Classifier Test Precision: {results['precision']:.4f}")
     print(f"Train Test Classifier Test F1: {results['f1']:.4f}")
 
+    print("\nBreed Classification Report: Top 5 Breeds with Lowest Recall")
     sorted_breeds = breed_classification_sort_by_recall(results['classification_report'])
     for breed in sorted_breeds:
         print(f"  {breed['breed']}: Recall = {breed['recall']:.4f}, Precision = {breed['precision']:.4f}, F1 = {breed['f1-score']:.4f}")
