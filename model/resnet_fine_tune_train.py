@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import os
 import time
 from torchvision.models import ResNet18_Weights, resnet18
-from .data import mean, std
+from .data import preprocess_mean, preprocess_std
 torch.manual_seed(67)
 
 
@@ -15,8 +15,8 @@ class ResNet(nn.Module):
         super(ResNet, self).__init__()
         self.resnet = resnet18(weights=weights)
         self.num_classes=num_classes
-        self.mean = mean
-        self.std = std
+        self.mean = preprocess_mean
+        self.std = preprocess_std
         self.input_size = (3, 224, 224)
         self.class_names = class_names if class_names is not None else []  
 
@@ -137,7 +137,6 @@ class ResNet(nn.Module):
             torch.save(latest_checkpoint_data, latest_checkpoint)
 
             self.val_losses.append(average_val_loss)
-            self.train_losses.append(average_train_loss)
 
             total_time = time.perf_counter() - total_start
 

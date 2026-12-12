@@ -5,7 +5,7 @@ import torch.nn as nn
 import numpy as np
 import torch.nn.functional as F 
 import matplotlib.pyplot as plt
-from .data import mean,std
+from .data import preprocess_mean,preprocess_std
 from .dataloader import load_data_dataloader,create_dataloaders
 from sklearn.metrics import accuracy_score,recall_score, precision_score, f1_score, confusion_matrix,average_precision_score
 import os
@@ -19,8 +19,8 @@ class PetCNN(nn.Module):
     def __init__(self, num_classes=37,class_names=None):
         super(PetCNN,self).__init__()
         self.num_classes=num_classes
-        self.mean = mean
-        self.std = std
+        self.mean = preprocess_mean
+        self.std = preprocess_std
         self.input_size = (3, 224, 224)
         self.class_names = class_names if class_names is not None else []  
         self.conv1 = nn.Conv2d(3,32,5,bias=False,stride=1,padding=1)

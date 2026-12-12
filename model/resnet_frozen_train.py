@@ -129,6 +129,8 @@ class ResNet(nn.Module):
                     }
 
             torch.save(latest_checkpoint_data, latest_checkpoint)
+
+            
             total_time = time.perf_counter() - total_start
 
             if self.epochs_no_improve >= patience:
