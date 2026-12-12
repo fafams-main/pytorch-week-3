@@ -18,6 +18,8 @@ torch.manual_seed(67)
 
 weights = ResNet18_Weights.DEFAULT
 preprocess = weights.transforms()
+mean = preprocess.mean
+std = preprocess.std
 
 def train_transform():
     preprocessed_mean = preprocess.mean
@@ -30,7 +32,7 @@ def val_transform():
 
 def load_data():
 
-    train_data = datasets.OxfordIIITPet(root='data', download=False, split='trainval', transform=train_transform())
+    train_data = datasets.OxfordIIITPet(root='data', download=True, split='trainval', transform=train_transform())
 
     val_data = datasets.OxfordIIITPet(root='data', download=False, split='trainval', transform=val_transform())
 
