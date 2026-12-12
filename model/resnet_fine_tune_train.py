@@ -44,8 +44,8 @@ class ResNet(nn.Module):
     def fit(self, train_loader, val_loader, epochs=50, resume_train=False, random_state=67,output_dir="checkpoints"):
         patience = 10
 
-        checkpoint = os.path.join(output_dir, f'best_model_resnet_frozen_{random_state}.pth')
-        latest_checkpoint = os.path.join(output_dir, f'latest_model_resnet_frozen_{random_state}.pth')
+        checkpoint = os.path.join(output_dir, f'best_model_resnet_fine_tune_{random_state}.pth')
+        latest_checkpoint = os.path.join(output_dir, f'latest_model_resnet_fine_tune_{random_state}.pth')
 
         if os.path.exists(latest_checkpoint) and resume_train:
             self.load_checkpoint(latest_checkpoint)
@@ -117,7 +117,7 @@ class ResNet(nn.Module):
                 self.epochs_no_improve += 1
 
             self.last_epoch = epoch
-            
+
             latest_checkpoint_data = {
                     "model_state" : self.state_dict(),
                     "optimizer_state" : self.optimizer.state_dict(),
