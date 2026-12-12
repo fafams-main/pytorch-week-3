@@ -13,7 +13,7 @@ def load_data_dataloader():
     train_loader = DataLoader(train_subset, batch_size=32, shuffle=True, num_workers=4,persistent_workers=True)
     val_loader = DataLoader(val_subset, batch_size=32, shuffle=False, num_workers=4,persistent_workers=True)
 
-    return train_loader, val_loader
+    return train_loader, val_loader,train_data.classes
 
 
 def create_dataloaders(train_data, val_data, batch_size=32):
