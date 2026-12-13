@@ -41,12 +41,14 @@ train_smoke = [
 evaluate = [
     "-m", "model.cli",
     "--evaluate",
+    "--seed", "67",
     "--checkpoint", "{checkpoint}",
     "--metrics-out", "{metrics_out}"
+    
 ]
 
 checkpoint_url = "https://github.com/fafams-main/pytorch-week-3/releases/download/0.0.1/best_model_resnet_fine_tune_67.pth"
 
-metric_name = "precision"
-metric_value = 0.8822
+metric_name = "f1_score"
+metric_value = 0.8804
 tolerance = 0.002
