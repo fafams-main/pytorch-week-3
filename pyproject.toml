@@ -49,6 +49,6 @@ evaluate = [
 
 checkpoint_url = "https://github.com/fafams-main/pytorch-week-3/releases/download/0.0.1/best_model_resnet_fine_tune_67.pth"
 
-metric_name = "f1-score"
-metric_value = 0.8804
+metric_name = "f1"
+metric_value = 0.9227
 tolerance = 0.002

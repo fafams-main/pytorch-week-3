@@ -3,14 +3,14 @@
 
 Examples:
     py -m model.cli --smoke --model petcnn
-    py -m model.cli --train --model petcnn --seed 42
-    py -m model.cli --evaluate --model petcnn --seed 42 --plot
+    py -m model.cli --train --model petcnn --seed 67
+    py -m model.cli --evaluate --model petcnn --seed 67 --plot
 
-    py -m model.cli --train --model resnet --seed 42
-    py -m model.cli --evaluate --model resnet --seed 42 --plot
+    py -m model.cli --train --model resnet --seed 67
+    py -m model.cli --evaluate --model resnet --seed 67 --plot
 
-    py -m model.cli --train --model resnet_fine_tune --seed 42
-    py -m model.cli --evaluate --model resnet_fine_tune --seed 42 --plot
+    py -m model.cli --train --model resnet_fine_tune --seed 67
+    py -m model.cli --evaluate --model resnet_fine_tune --seed 67   --plot
 """
 
 import argparse
@@ -87,7 +87,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
+        default=67,
         help="Random seed"
     )
 
@@ -139,8 +139,8 @@ def get_checkpoint_path(args):
 
     checkpoint_names = {
         "petcnn": f"checkpoints/best_model_{args.seed}.pth",
-        "resnet": f"best_model_{args.seed}_ResNet_frozen.pth",
-        "resnet_fine_tune": f"best_model_{args.seed}_ResNet_fine_tune.pth",
+        "resnet": f"checkpoints/best_model_resnet_frozen_{args.seed}.pth",
+        "resnet_fine_tune": f"checkpoints/best_model_resnet_fine_tune_{args.seed}.pth",
     }
 
     return checkpoint_names[args.model]
