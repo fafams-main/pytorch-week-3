@@ -7,7 +7,7 @@ from model.dataloader import load_data_dataloader
 
 def test_resume_training():
 
-    train_loader,val_loader = load_data_dataloader()
+    train_loader,val_loader,_ = load_data_dataloader()
     model_a = ResNet()
     
     model_a.fit(train_loader,val_loader,random_state=42, epochs=2, resume_train=False)

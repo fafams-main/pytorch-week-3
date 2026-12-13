@@ -19,7 +19,8 @@ def load_data_dataloader():
 def create_dataloaders(train_data, val_data, batch_size=32):
     generator = torch.Generator()
     generator.manual_seed(67)
-    train_loader, val_loader = load_data_dataloader()
+    train_loader, val_loader,train_data.classes = load_data_dataloader()
+
     return train_loader, val_loader
 
 

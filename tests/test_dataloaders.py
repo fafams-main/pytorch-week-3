@@ -9,7 +9,7 @@ from model.dataloader import create_dataloaders, load_data_dataloader, load_data
 
 def test_dataloaders():
     train_data, val_data = load_data()
-    train_loader, val_loader = load_data_dataloader()
+    train_loader, val_loader,train_data.classes = load_data_dataloader()
     batch_size = 32
     assert len(train_loader) == 92
     assert len(val_loader) == 23
