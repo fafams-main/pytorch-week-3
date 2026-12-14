@@ -46,7 +46,24 @@ def train_threshold_classifier(random_state):
     return model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch
 
 
+def breed_classification_report(classification_rep):
+    breed_class = []
+    sorted_breeds = sorted(classification_rep.keys())
+    for breed in sorted_breeds:
+        if breed not in ['accuracy', 'macro avg', 'weighted avg']:
+            breed_class.append({
+                'breed': breed,
+                'precision': classification_rep[breed]['precision'],
+                'recall': classification_rep[breed]['recall'],
+                'f1-score': classification_rep[breed]['f1-score'],
+                'support': classification_rep[breed]['support']
+            })
+    return breed_class
 
+def breed_classification_sort_by_recall(classification_rep):
+    breed_class = breed_classification_report(classification_rep)
+    sorted_breeds = sorted(breed_class, key=lambda x: x['recall'], reverse=False)[:5]
+    return sorted_breeds
 
 
 def main():

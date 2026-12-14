@@ -25,9 +25,8 @@ def predict_train_proba(model, val_loader):
 def train_threshold_classifier(random_state):
     torch.manual_seed(random_state)
     model = ResNet(weights=None)
-    train_loader,val_loader = load_data_dataloader()
+    train_loader,val_loader,_ = load_data_dataloader()
     y_val = torch.cat([y for x, y in val_loader], dim=0)
-    train_losses, val_losses, best_val_loss, best_epoch, epochs,epoch,average_train_loss, average_val_loss = model.fit(train_loader, val_loader, epochs=60,resume_train=False,random_state=random_state)
 
     model_probabilities =(predict_train_proba(model, val_loader))
 
@@ -43,9 +42,26 @@ def train_threshold_classifier(random_state):
         'precision': train_precision,
         'f1': train_f1,
     }
-    return model, model_probabilities, y_val, results, train_losses, val_losses, best_epoch
+    return model, model_probabilities, y_val, results
 
+def breed_classification_report(classification_rep):
+    breed_class = []
+    sorted_breeds = sorted(classification_rep.keys())
+    for breed in sorted_breeds:
+        if breed not in ['accuracy', 'macro avg', 'weighted avg']:
+            breed_class.append({
+                'breed': breed,
+                'precision': classification_rep[breed]['precision'],
+                'recall': classification_rep[breed]['recall'],
+                'f1-score': classification_rep[breed]['f1-score'],
+                'support': classification_rep[breed]['support']
+            })
+    return breed_class
 
+def breed_classification_sort_by_recall(classification_rep):
+    breed_class = breed_classification_report(classification_rep)
+    sorted_breeds = sorted(breed_class, key=lambda x: x['recall'], reverse=False)[:5]
+    return sorted_breeds
 
 
 
