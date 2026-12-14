@@ -18,6 +18,8 @@ torch.manual_seed(67)
 
 weights = ResNet18_Weights.DEFAULT
 preprocess = weights.transforms()
+preprocessed_mean = preprocess.mean
+preprocessed_std = preprocess.std
 
 def train_transform():
     preprocessed_mean = preprocess.mean

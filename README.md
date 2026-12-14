@@ -30,7 +30,7 @@ These values come from the training scripts (`train_eval.py`, `ResNet_eval.py`, 
 
 | Model | Seed | Accuracy | Macro Precision | Macro Recall | Macro F1 |
 |---|---:|---:|---:|---:|---:|
-| Trivial Baseline | n/a | 0.0272 | 0.0007 | 0.0270 | 0.0014 |
+| Trivial Baseline | 67 | 0.0272 | 0.0007 | 0.0270 | 0.0014 |
 | CNN from Scratch | 67 | 0.3492 | 0.3701 | 0.3494 | 0.3194 |
 | CNN from Scratch | 120 | 0.2962 | 0.3708 | 0.2968 | 0.2857 |
 | ResNet18 Frozen | 67 | 0.8967 | 0.8969 | 0.9024 | 0.8958 |
@@ -649,3 +649,4 @@ Assistance included:
 
 ---
 
+This change is used as a dummy for pull request
