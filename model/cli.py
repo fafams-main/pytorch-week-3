@@ -16,7 +16,7 @@ Examples:
 import argparse
 import json
 import os
-
+import time
 import torch
 import matplotlib.pyplot as plt
 
@@ -132,6 +132,25 @@ def get_model_class(model_name):
         from .resnet_fine_tune_train import ResNet
         return ResNet
 
+def breed_classification_report(classification_rep):
+    breed_class = []
+
+    for breed in classification_rep:
+        if breed not in ['accuracy', 'macro avg', 'weighted avg']:
+            breed_class.append({
+                'breed': breed,
+                'precision': classification_rep[breed]['precision'],
+                'recall': classification_rep[breed]['recall'],
+                'f1-score': classification_rep[breed]['f1-score'],
+                'support': classification_rep[breed]['support']
+            })
+
+    return breed_class
+
+
+def breed_classification_sort_by_recall(classification_rep):
+    breed_class = breed_classification_report(classification_rep)
+    return sorted(breed_class, key=lambda x: x['recall'])[:5]
 
 def get_checkpoint_path(args):
     if args.checkpoint:
@@ -302,6 +321,29 @@ def calculate_metrics(all_labels, all_predictions):
         "samples": len(all_labels)
     }
 
+def measure_cpu_latency(model, val_loader, warmup=10, iterations=100):
+    """Measure average CPU inference latency per image in milliseconds."""
+    model = model.cpu()
+    model.eval()
+
+    images, _ = next(iter(val_loader))
+    image = images[:1].cpu()
+
+    with torch.inference_mode():
+        # Warm-up runs (not included in timing)
+        for _ in range(warmup):
+            model(image)
+
+        start_time = time.perf_counter()
+
+        for _ in range(iterations):
+            model(image)
+
+        elapsed_time = time.perf_counter() - start_time
+
+    latency_ms = (elapsed_time / iterations) * 1000
+
+    return latency_ms
 
 def run_evaluation(args):
     """Evaluate the selected checkpoint using the validation set."""
@@ -313,9 +355,50 @@ def run_evaluation(args):
 
     model, checkpoint, class_names = load_model_and_checkpoint(args)
 
+    latency = measure_cpu_latency(model, val_loader)
+
+    print(f"\nCPU inference latency: {latency:.3f} ms/image")
+    
     all_labels, all_predictions = get_predictions(model, val_loader)
 
     metrics = calculate_metrics(all_labels, all_predictions)
+
+    classification_rep = classification_report(
+        all_labels,
+        all_predictions,
+        labels=range(len(class_names)),
+        target_names=class_names,
+        output_dict=True,
+        zero_division=0
+    )
+    worst_breeds = breed_classification_sort_by_recall(classification_rep)
+
+    metrics["classification_report"] = classification_rep
+
+    print("\nPer-breed test results:")
+
+    for breed in class_names:
+        breed_metrics = classification_rep[breed]
+
+        print(
+            f"{breed}: "
+            f"Precision = {breed_metrics['precision']:.4f}, "
+            f"Recall = {breed_metrics['recall']:.4f}, "
+            f"F1 = {breed_metrics['f1-score']:.4f}, "
+            f"Support = {breed_metrics['support']}"
+        )
+
+    print("\n5 Worst Performing Breeds (Recall):")
+
+
+    for breed in worst_breeds:
+        print(
+            f"{breed['breed']}: "
+            f"Recall = {breed['recall']:.4f}, "
+            f"Precision = {breed['precision']:.4f}, "
+            f"F1 = {breed['f1-score']:.4f}, "
+            f"Support = {breed['support']}"
+        )
 
     if args.matrix:
         matrix = confusion_matrix(
@@ -365,6 +448,19 @@ def run_test(args):
             f"Recall = {breed_metrics['recall']:.4f}, "
             f"F1 = {breed_metrics['f1-score']:.4f}, "
             f"Support = {breed_metrics['support']}"
+        )
+
+    print("\n5 Worst Performing Breeds (Recall):")
+
+    worst_breeds = breed_classification_sort_by_recall(classification_rep)
+
+    for breed in worst_breeds:
+        print(
+            f"{breed['breed']}: "
+            f"Recall = {breed['recall']:.4f}, "
+            f"Precision = {breed['precision']:.4f}, "
+            f"F1 = {breed['f1-score']:.4f}, "
+            f"Support = {breed['support']}"
         )
 
     if args.matrix:
